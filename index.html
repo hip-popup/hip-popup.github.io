@@ -1740,43 +1740,44 @@ const map = new maplibregl.Map({
 });
 
 map.on("load", () => {
-  // Hide cluttered street names & highway shields for an illustrated look
-  ["highway-name-path", "highway-name-minor", "highway-name-major", "highway-shield-non-us"].forEach(id => {
+  // Hide cluttered street names, highway shields, and noisy building footprints
+  ["highway-name-path", "highway-name-minor", "highway-name-major", "highway-shield-non-us", "building"].forEach(id => {
     if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none");
   });
 
-  // Apply illustrated pastel editorial palette
+  // Apply vibrant illustrated editorial palette
   const palette = isDark ? {
-    bg: "#171715",
-    park: "#1c2b20",
-    wood: "#18261c",
-    water: "#18283a",
-    building: "#21211e",
-    roadMinor: "#272724",
-    roadMajor: "#2f2f2b"
+    bg: "#191c24",
+    park: "#1f4733",
+    wood: "#1a3d2b",
+    water: "#1c4573",
+    residential: "#1e222b",
+    roadMinor: "#2a2f3b",
+    roadMajor: "#4d4129"
   } : {
-    bg: "#f5f4ef",
-    park: "#d7ebd5",
-    wood: "#cde4cb",
-    water: "#cde3f8",
-    building: "#eae8e0",
+    bg: "#f8f5ec",
+    park: "#b8e3b2",
+    wood: "#a7dba0",
+    water: "#93cdf7",
+    residential: "#f2ede2",
     roadMinor: "#ffffff",
-    roadMajor: "#fffdf7"
+    roadMajor: "#fde68a"
   };
 
   if (map.getLayer("background")) map.setPaintProperty("background", "background-color", palette.bg);
+  if (map.getLayer("landuse_residential")) map.setPaintProperty("landuse_residential", "fill-color", palette.residential);
   if (map.getLayer("park")) map.setPaintProperty("park", "fill-color", palette.park);
   if (map.getLayer("landcover_wood")) map.setPaintProperty("landcover_wood", "fill-color", palette.wood);
   if (map.getLayer("water")) map.setPaintProperty("water", "fill-color", palette.water);
-  if (map.getLayer("building")) map.setPaintProperty("building", "fill-color", palette.building);
+  if (map.getLayer("waterway")) map.setPaintProperty("waterway", "line-color", palette.water);
   if (map.getLayer("highway_minor")) map.setPaintProperty("highway_minor", "line-color", palette.roadMinor);
   if (map.getLayer("highway_major_inner")) map.setPaintProperty("highway_major_inner", "line-color", palette.roadMajor);
   if (map.getLayer("highway_motorway_inner")) map.setPaintProperty("highway_motorway_inner", "line-color", palette.roadMajor);
   if (isDark) {
     ["label_other", "label_village", "label_town", "label_city", "water_name_line_label"].forEach(id => {
       if (map.getLayer(id)) {
-        map.setPaintProperty(id, "text-color", "#a3a29c");
-        map.setPaintProperty(id, "text-halo-color", "#171715");
+        map.setPaintProperty(id, "text-color", "#cbd5e1");
+        map.setPaintProperty(id, "text-halo-color", "#191c24");
       }
     });
   }
