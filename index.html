@@ -1737,14 +1737,12 @@ const map = L.map("map", {
   attributionControl: true
 }).setView([37.542, 127.002], 12);
 
-const tileUrl = isDark
-  ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-  : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+const tileUrl = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 
 L.tileLayer(tileUrl, {
-  subdomains: "abcd",
+  subdomains: ["a", "b", "c"],
   maxZoom: 19,
-  attribution: "&copy; OpenStreetMap &copy; CARTO"
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'
 }).addTo(map);
 
 const detailSheet = document.getElementById("detailSheet");
@@ -1826,6 +1824,9 @@ function renderPins() {
       L.DomEvent.stopPropagation(e);
       selectPopup(p.id, true);
     });
+    if (p.id === selectedId) {
+      marker.setZIndexOffset(1000);
+    }
     markersMap[p.id] = marker;
   });
 }
