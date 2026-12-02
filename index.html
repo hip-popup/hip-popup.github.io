@@ -1875,8 +1875,8 @@ function renderSheet(id) {
   const st = getPopupStatus(p);
   const saved = isSaved(p.id);
   const visited = isVisited(p.id);
-  const naverUrl = "https://map.naver.com/p/search/" + encodeURIComponent(p.address);
-  const kakaoUrl = "https://map.kakao.com/link/search/" + encodeURIComponent(p.address);
+  const naverSearchUrl = "https://search.naver.com/search.naver?query=" + encodeURIComponent(p.title);
+  const kakaoRouteUrl = "https://map.kakao.com/link/search/" + encodeURIComponent(p.address);
   const isOfficial = p.reserveUrl && (
     p.reserveUrl.includes("pf.kakao.com") ||
     p.reserveUrl.includes("news.sktelecom.com") ||
@@ -1884,8 +1884,8 @@ function renderSheet(id) {
   );
   const infoUrl = isOfficial
     ? p.reserveUrl
-    : "https://search.naver.com/search.naver?query=" + encodeURIComponent(p.title);
-  const infoLabel = isOfficial ? p.reserveLabel : "네이버에서 정보·예약 보기";
+    : naverSearchUrl;
+  const infoLabel = isOfficial ? p.reserveLabel : "네이버 검색 결과보기";
 
   const mediaHtml = p.photo
     ? `<img class="cover-img" src="${p.photo}" alt="${p.title}">`
@@ -1929,8 +1929,8 @@ function renderSheet(id) {
     </div>
 
     <div class="actions">
-      <a class="btn primary" href="${naverUrl}" target="_blank" rel="noopener">🗺️ 네이버지도</a>
-      <a class="btn" href="${kakaoUrl}" target="_blank" rel="noopener">🟡 카카오맵</a>
+      <a class="btn primary" href="${naverSearchUrl}" target="_blank" rel="noopener">🟢 네이버 검색</a>
+      <a class="btn" href="${kakaoRouteUrl}" target="_blank" rel="noopener">🟡 찾아가는 길</a>
       <a class="btn" href="${infoUrl}" target="_blank" rel="noopener" style="grid-column:1/-1;">🔍 ${infoLabel}</a>
     </div>
   `;
