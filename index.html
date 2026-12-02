@@ -820,18 +820,34 @@
 </div>
 
 <div class="modal-backdrop" id="contactModal">
-  <div class="modal-card">
+  <div class="modal-card" style="max-width:520px;">
     <div class="modal-head">
-      <div class="modal-title">📩 @hip_popup 협업 · 제보 문의</div>
+      <div class="modal-title">✨ 힙팝지도 제보 · 비즈니스 센터</div>
       <button class="icon-btn" id="closeContactBtn" title="닫기">✕</button>
     </div>
-    <div class="modal-desc">
-      팝업스토어 신규 제보, 브랜드 협업·원고 제작, 정보 수정 요청은 아래 채널로 편하게 연락 주세요.
+    
+    <div class="inquiry-grid">
+      <div class="inquiry-box">
+        <div class="inquiry-badge">FREE</div>
+        <div class="inquiry-title">📢 팝업 등록 · 정보 제보</div>
+        <div class="inquiry-sub">새로 오픈하는 팝업스토어 소식이나 일정·위치 수정 요청을 남겨주세요. 검토 후 지도에 무료로 반영해 드립니다.</div>
+        <div class="inquiry-actions">
+          <a class="btn" href="https://www.instagram.com/hip_popup/" target="_blank" rel="noopener">📸 인스타 DM으로 제보</a>
+          <a class="btn" href="https://mail.google.com/mail/?view=cm&fs=1&to=krj9325@gmail.com&su=%5B%ED%8C%9D%EC%97%85%EC%A0%9C%EB%B3%B4%5D%20%EC%8B%A0%EA%B7%9C%20%ED%8C%9D%EC%97%85%20%EB%93%B1%EB%A1%9D%20%EC%9A%94%EC%B2%AD" target="_blank" rel="noopener">✉️ 메일로 제보하기</a>
+        </div>
+      </div>
+
+      <div class="inquiry-box featured">
+        <div class="inquiry-badge ad">PARTNERSHIP</div>
+        <div class="inquiry-title">💼 브랜드 협업 · 광고 문의</div>
+        <div class="inquiry-sub">@hip_popup 인스타그램 피드/릴스 큐레이션 발행 및 힙팝지도 상단 스폰서드 배너/스페셜 핀 노출 패키지 제휴 문의입니다.</div>
+        <div class="inquiry-actions">
+          <a class="btn primary" href="https://www.instagram.com/hip_popup/" target="_blank" rel="noopener">📸 인스타 DM 문의</a>
+          <a class="btn" href="https://mail.google.com/mail/?view=cm&fs=1&to=krj9325@gmail.com&su=%5B%EA%B4%91%EA%B3%A0%ED%98%91%EC%97%85%5D%20%EB%B8%8C%EB%9E%9C%EB%93%9C%20%EC%A0%9C%ED%9C%B4%20%EB%AC%B8%EC%9D%98" target="_blank" rel="noopener">✉️ 제휴 메일 보내기</a>
+        </div>
+      </div>
     </div>
-    <div class="modal-links">
-      <a class="btn primary" href="https://www.instagram.com/hip_popup/" target="_blank" rel="noopener">📸 인스타그램 DM (@hip_popup)</a>
-      <a class="btn" href="https://mail.google.com/mail/?view=cm&fs=1&to=krj9325@gmail.com" target="_blank" rel="noopener">✉️ 이메일 문의 (krj9325@gmail.com)</a>
-    </div>
+
     <div class="modal-foot">© 2026 HIP-POPUP · All rights reserved.</div>
   </div>
 </div>
@@ -845,8 +861,7 @@ const AREA_META = [
   { key: "hongdae", label: "홍대·연남", center: [37.5562, 126.9235], zoom: 15 },
   { key: "gangnam", label: "강남·압구정", center: [37.513, 127.028], zoom: 13 },
   { key: "jamsil_jongno", label: "잠실·종로", center: [37.542, 127.042], zoom: 12 },
-  { key: "hannam", label: "한남·용산", center: [37.535, 126.985], zoom: 14 },
-  { key: "saved", label: "♡ 찜", center: [37.542, 127.002], zoom: 12 }
+  { key: "hannam", label: "한남·용산", center: [37.535, 126.985], zoom: 14 }
 ];
 
 const POPUPS = [
@@ -867,7 +882,7 @@ const POPUPS = [
     reserveText: "사전예약/현장대기",
     hours: "11:00 ~ 20:00 (입장마감 19:30)",
     address: "서울 성동구 성수이로7가길 9",
-    photo: "chanel.jpg",
+    photo: "images/chanel.jpg",
     lat: 37.5432, lng: 127.0566,
     summary: {
       photo: "성수 한복판 알프스 설산 산장 & 스키 포토부스",
@@ -893,7 +908,7 @@ const POPUPS = [
     reserveText: "예약 없음",
     hours: "11:00 ~ 20:00 (입장마감 19:30)",
     address: "서울 성동구 연무장1길 7-1 (T팩토리 성수)",
-    photo: "tfactory.jpg",
+    photo: "images/tfactory.jpg",
     lat: 37.5446, lng: 127.0504,
     summary: {
       photo: "국립박물관 대표 유물로 꾸민 야외 대형 화이트 보물트리",
@@ -919,7 +934,7 @@ const POPUPS = [
     reserveText: "예매 권장",
     hours: "11:00 ~ 20:00 (입장마감 19:00)",
     address: "서울 성동구 연무장5길 9-29",
-    photo: "",
+    photo: "images/shinchan.jpg",
     lat: 37.5435, lng: 127.0532,
     summary: {
       photo: "짱구네 집 거실부터 떡잎마을 거리까지 인터랙티브 구현",
@@ -945,7 +960,7 @@ const POPUPS = [
     reserveText: "티켓 예매/현장",
     hours: "금·토 10:00~20:00 / 일 10:00~16:00",
     address: "서울 성동구 연무장길 96 (MM블루)",
-    photo: "",
+    photo: "images/hwahae.jpg",
     lat: 37.5427, lng: 127.0588,
     summary: {
       photo: "아누아·아비브·에스네이처 등 20여 개 K-뷰티 체험존",
@@ -971,7 +986,7 @@ const POPUPS = [
     reserveText: "현장 방문",
     hours: "11:00 ~ 21:00",
     address: "서울 성동구 연무장7길 13 (올리브영N 성수 트렌드팟)",
-    photo: "",
+    photo: "images/oliveyoung.jpg",
     lat: 37.5438, lng: 127.0548,
     summary: {
       photo: "2026 올리브영 어워즈 수상작 총집합 트로피 존",
@@ -997,7 +1012,7 @@ const POPUPS = [
     reserveText: "예약 없음",
     hours: "11:00 ~ 20:00",
     address: "서울 성동구 연무장길 38 (베리시 성수 플래그십)",
-    photo: "",
+    photo: "images/verish.jpg",
     lat: 37.5436, lng: 127.0538,
     summary: {
       photo: "헬로키티 홀리데이 무드로 꾸민 베리시 서연무장 플래그십",
@@ -1023,7 +1038,7 @@ const POPUPS = [
     reserveText: "예약 없음",
     hours: "11:00 ~ 20:00",
     address: "서울 성동구 연무장길 37-21 (XYZ성수)",
-    photo: "",
+    photo: "images/xyz.webp",
     lat: 37.5439, lng: 127.0541,
     summary: {
       photo: "'산타는 없거든' 테마로 꾸민 B1~2F 편집숍 공간",
@@ -1049,7 +1064,7 @@ const POPUPS = [
     reserveText: "예약 없음",
     hours: "11:00 ~ 20:00",
     address: "서울 성동구 연무장17길 5 (LCDC SEOUL 1층)",
-    photo: "",
+    photo: "images/fable.webp",
     lat: 37.5419, lng: 127.0604,
     summary: {
       photo: "자연과 기술, 향기가 어우러진 미니멀 인스톨레이션",
@@ -1075,7 +1090,7 @@ const POPUPS = [
     reserveText: "현장웨이팅/주말예약",
     hours: "11:00 ~ 20:00",
     address: "서울 성동구 성수이로 72 (스테이지X 성수 차봇)",
-    photo: "",
+    photo: "images/glampalm.webp",
     lat: 37.5417, lng: 127.0561,
     summary: {
       photo: "연말 백스테이지 컨셉의 헤어 스타일링 체험 공간",
@@ -1101,7 +1116,7 @@ const POPUPS = [
     reserveText: "예약 없음",
     hours: "11:00 ~ 20:00",
     address: "서울 성동구 성수이로 97 (무신사 엠프티 성수)",
-    photo: "",
+    photo: "images/canadagoose.jpg",
     lat: 37.5441, lng: 127.0558,
     summary: {
       photo: "겨울 아우터 아카이브와 무신사 엠프티 공간 연출",
@@ -1127,7 +1142,7 @@ const POPUPS = [
     reserveText: "사전예약",
     hours: "11:00 ~ 20:00",
     address: "서울 성동구 연무장길 95 (MM성수)",
-    photo: "",
+    photo: "images/taeyeon.webp",
     lat: 37.5429, lng: 127.0585,
     summary: {
       photo: "태연 정규 4집 컨셉 포토존 및 청음 공간",
@@ -1155,7 +1170,7 @@ const POPUPS = [
     reserveText: "예약 없음",
     hours: "11:00 ~ 20:00",
     address: "서울 용산구 이태원로54길 23 (W한남 B1)",
-    photo: "wgift.png",
+    photo: "images/wgift.png",
     lat: 37.5378, lng: 127.0014,
     summary: {
       photo: "어그·세이투셰·TWB 등 30여 개 연말 선물 큐레이션",
@@ -1181,7 +1196,7 @@ const POPUPS = [
     reserveText: "예약 없음",
     hours: "11:00 ~ 20:00",
     address: "서울 용산구 한남동 (젤라또 피케 그랑 메종 한남)",
-    photo: "",
+    photo: "images/gelatopique.png",
     lat: 37.5364, lng: 127.0005,
     summary: {
       photo: "단독주택 야외 테라스 대형 홀리데이 트리 포토존",
@@ -1207,7 +1222,7 @@ const POPUPS = [
     reserveText: "예약 없음",
     hours: "10:30 ~ 22:00",
     address: "서울 용산구 한강대로23길 55 (아이파크몰 리빙파크 3F)",
-    photo: "",
+    photo: "images/daepang.webp",
     lat: 37.5298, lng: 126.9648,
     summary: {
       photo: "대형 리본 & 크리스마스 선물상자 트리 포토존",
@@ -1235,7 +1250,7 @@ const POPUPS = [
     reserveText: "사전예약/현장웨이팅",
     hours: "월-목 10:30~20:00 / 금-일 10:30~20:30",
     address: "서울 영등포구 여의대로 108 (더현대 서울 5F 사운즈포레스트)",
-    photo: "",
+    photo: "images/thehyundai_xmas.jpg",
     lat: 37.5259, lng: 126.9284,
     summary: {
       photo: "1985년 뉴욕 요크빌 거리와 옐로캡, 대형 크리스마스 마켓",
@@ -1261,7 +1276,7 @@ const POPUPS = [
     reserveText: "100% 사전예약",
     hours: "월-목 10:30~20:00 / 금-일 10:30~20:30",
     address: "서울 영등포구 여의대로 108 (더현대 서울 5F 웨이브서울)",
-    photo: "",
+    photo: "images/chiikawa.jpg",
     lat: 37.5262, lng: 126.9288,
     summary: {
       photo: "치이카와·하치와레·우사기 클리닉 테마 포토존",
@@ -1287,7 +1302,7 @@ const POPUPS = [
     reserveText: "네이버 사전예약 우선",
     hours: "월-목 10:30~20:00 / 금-일 10:30~20:30",
     address: "서울 영등포구 여의대로 108 (더현대 서울 B1 아이코닉)",
-    photo: "",
+    photo: "images/hybe.jpg",
     lat: 37.5256, lng: 126.9280,
     summary: {
       photo: "세븐틴·엔하이픈·아일릿 등 하이브 10팀 홀리데이 하우스",
@@ -1313,7 +1328,7 @@ const POPUPS = [
     reserveText: "사전예약/현장",
     hours: "월-목 10:30~19:30 / 금-일 10:30~20:00",
     address: "서울 영등포구 여의대로 108 (더현대 서울 5F 웨이브서울)",
-    photo: "",
+    photo: "images/kimyeonkoung.jpg",
     lat: 37.5261, lng: 126.9279,
     summary: {
       photo: "코트 위 포토존 & 선수 라커룸 그대로 재현",
@@ -1339,7 +1354,7 @@ const POPUPS = [
     reserveText: "사전예약/현장",
     hours: "10:30 ~ 20:00",
     address: "서울 영등포구 여의대로 108 (더현대 서울 5F)",
-    photo: "",
+    photo: "images/tamagotchi.jpg",
     lat: 37.5257, lng: 126.9289,
     summary: {
       photo: "다마고치 30주년 아카이브 & 네온 플래닛츠 체험존",
@@ -1367,7 +1382,7 @@ const POPUPS = [
     reserveText: "현장 방문",
     hours: "10:30 ~ 22:00",
     address: "서울 강남구 영동대로 513 (스타필드 코엑스몰)",
-    photo: "",
+    photo: "images/naverwebtoon.png",
     lat: 37.5116, lng: 127.0592,
     summary: {
       photo: "2026 인기 웹툰 명장면 리와인드 아카이브 존",
@@ -1393,7 +1408,7 @@ const POPUPS = [
     reserveText: "사전예약",
     hours: "10:30 ~ 20:00",
     address: "서울 서초구 신반포로 176 (신세계백화점 강남점 B1)",
-    photo: "",
+    photo: "images/ppulbatu.jpg",
     lat: 37.5048, lng: 127.0045,
     summary: {
       photo: "달콤한 쿠키 하우스로 변신한 뿔바투 캐릭터 공간",
@@ -1419,7 +1434,7 @@ const POPUPS = [
     reserveText: "예약 없음",
     hours: "10:30 ~ 22:00",
     address: "서울 서초구 사평대로 205 (파미에스테이션 포켓가든)",
-    photo: "",
+    photo: "images/puuvilla.png",
     lat: 37.5042, lng: 127.0056,
     summary: {
       photo: "겨울 정원 속 대형 푸빌라 크리스마스 포토존",
@@ -1445,7 +1460,7 @@ const POPUPS = [
     reserveText: "예약 없음",
     hours: "12:00 ~ 20:00",
     address: "서울 강남구 선릉로157길 20-4 (웍스아웃 압구정점 2F)",
-    photo: "",
+    photo: "images/asics.jpg",
     lat: 37.5258, lng: 127.0385,
     summary: {
       photo: "준태킴 특유의 해체주의 무드와 아식스 협업 전시",
@@ -1473,7 +1488,7 @@ const POPUPS = [
     reserveText: "예약/현장 확인",
     hours: "11:00 ~ 21:00",
     address: "서울 마포구 홍대입구 일대",
-    photo: "",
+    photo: "images/calmdownman.jpg",
     lat: 37.5568, lng: 126.9242,
     summary: {
       photo: "침착맨 특유의 B급 감성 연말 선물가게 컨셉",
@@ -1499,7 +1514,7 @@ const POPUPS = [
     reserveText: "예약 없음",
     hours: "11:00 ~ 21:00",
     address: "서울 마포구 월드컵북로2길 29 (제로퍼센트 서울)",
-    photo: "",
+    photo: "images/mofusand.webp",
     lat: 37.5597, lng: 126.9234,
     summary: {
       photo: "상어냥·새우냥 등 모프샌드 고양이 캐릭터 포토존",
@@ -1525,7 +1540,7 @@ const POPUPS = [
     reserveText: "예약 없음",
     hours: "11:00 ~ 22:00",
     address: "서울 마포구 양화로 188 (AK플라자 홍대 1F)",
-    photo: "",
+    photo: "images/puppetsunsoon.png",
     lat: 37.5575, lng: 126.9249,
     summary: {
       photo: "일본 인기 파란 털 인형 퍼펫순순 한국 상륙 기념 포토존",
@@ -1551,7 +1566,7 @@ const POPUPS = [
     reserveText: "예약 없음",
     hours: "11:00 ~ 21:00",
     address: "서울 마포구 어울마당로 65 (KT&G 상상마당 홍대 2F)",
-    photo: "",
+    photo: "images/mrsh.jpg",
     lat: 37.5508, lng: 126.9212,
     summary: {
       photo: "아무것도 하기 싫은 표정의 캐릭터와 쉬어가는 라운지",
@@ -1579,7 +1594,7 @@ const POPUPS = [
     reserveText: "현장웨이팅/패스트트랙",
     hours: "11:30 ~ 22:00",
     address: "서울 송파구 올림픽로 300 (롯데월드타워 월드파크 잔디광장)",
-    photo: "",
+    photo: "images/lotte_xmas.jpg",
     lat: 37.5136, lng: 127.1025,
     summary: {
       photo: "초대형 크리스마스 트리 & 유럽풍 마켓 부스 야경",
@@ -1605,7 +1620,7 @@ const POPUPS = [
     reserveText: "현장 방문",
     hours: "10:30 ~ 20:00",
     address: "서울 송파구 올림픽로 300 (롯데백화점 에비뉴엘 잠실 1F)",
-    photo: "",
+    photo: "images/tiffany.jpg",
     lat: 37.5131, lng: 127.1018,
     summary: {
       photo: "티파니 블루 박스로 쌓아 올린 스파클링 크리스마스 트리",
@@ -1631,7 +1646,7 @@ const POPUPS = [
     reserveText: "예약 없음",
     hours: "10:30 ~ 22:00",
     address: "서울 송파구 올림픽로 300 (잠실 롯데월드몰)",
-    photo: "",
+    photo: "images/barbour.jpg",
     lat: 37.5139, lng: 127.1032,
     summary: {
       photo: "영국 감성 체크 패턴과 홀리데이 마켓 무드",
@@ -1657,7 +1672,7 @@ const POPUPS = [
     reserveText: "예약 없음",
     hours: "11:00 ~ 19:00",
     address: "서울 종로구 북촌 일대",
-    photo: "",
+    photo: "images/beanpole.jpg",
     lat: 37.5818, lng: 126.9835,
     summary: {
       photo: "고즈넉한 북촌 한옥 공간과 빈폴 헤리티지 컬렉션",
@@ -1683,7 +1698,7 @@ const POPUPS = [
     reserveText: "사전예약",
     hours: "11:00 ~ 20:00",
     address: "서울 종로구 익선동 (스테이지 엑스 익선28)",
-    photo: "",
+    photo: "images/isedol.webp",
     lat: 37.5734, lng: 126.9896,
     summary: {
       photo: "이세계아이돌 멤버별 차원을 넘나드는 미디어 전시",
@@ -1911,7 +1926,6 @@ function renderSheet(id) {
       </div>
       <div class="head-btns">
         <button class="icon-btn ${visited ? "visited" : ""}" id="visitBtn" title="다녀옴 체크">${visited ? "✓" : "○"}</button>
-        <button class="icon-btn ${saved ? "saved" : ""}" id="saveBtn" title="찜하기">${saved ? "♥" : "♡"}</button>
         <button class="icon-btn" id="closeSheetBtn" title="닫기">✕</button>
       </div>
     </div>
@@ -1936,8 +1950,6 @@ function renderSheet(id) {
       <a class="btn" href="${infoUrl}" target="_blank" rel="noopener" style="grid-column:1/-1;">🔍 ${infoLabel}</a>
     </div>
   `;
-
-  document.getElementById("saveBtn").onclick = () => toggleSave(p.id);
   document.getElementById("visitBtn").onclick = () => toggleVisited(p.id);
   document.getElementById("closeSheetBtn").onclick = () => {
     detailSheet.classList.remove("open");
