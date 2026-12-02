@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>힙팝지도 · @hip_popup | 서울 팝업스토어 지도</title>
+<meta name="description" content="성수·더현대·한남·홍대·강남·잠실 서울 전역 팝업스토어 실시간 지도 · @hip_popup">
+<meta property="og:title" content="힙팝지도 · @hip_popup">
+<meta property="og:description" content="성수·더현대·한남·홍대·강남·잠실 서울 전역 팝업스토어 한눈에 보기">
+<meta property="og:image" content="mascot.jpg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root {
+    --bg: #f4f4f1;
+    --surface: #ffffff;
+    --surface-2: #efeee9;
+    --surface-3: #e5e4de;
+    --text: #141413;
+    --text-sub: #666560;
+    --text-muted: #94938d;
+    --border: rgba(20, 20, 19, 0.09);
+    --accent: #141413;
+    --accent-text: #ffffff;
+    --highlight: #0057ff;
+    --highlight-soft: rgba(0, 87, 255, 0.1);
+    --danger: #e11d48;
+    --danger-soft: rgba(225, 29, 72, 0.1);
+    --green: #15803d;
+    --green-soft: rgba(21, 128, 61, 0.1);
+    --amber: #b45309;
+    --amber-soft: rgba(180, 83, 9, 0.12);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+    --pin-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121211;
+      --surface: #1c1c1a;
+      --surface-2: #262623;
+      --surface-3: #30302c;
+      --text: #f4f4f0;
+      --text-sub: #a3a29c;
+      --text-muted: #72716b;
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #f4f4f0;
+      --accent-text: #141413;
+      --highlight: #3b82f6;
+      --highlight-soft: rgba(59, 130, 246, 0.16);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.16);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      --pin-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  /* Header */
+  .header {
+    position: relative;
+    z-index: 1000;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px 8px;
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .brand-logo {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .brand-handle {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--highlight);
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-sub);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .contact-btn {
+    background: var(--highlight-soft);
+    border: 1px solid rgba(0, 87, 255, 0.25);
+    color: var(--highlight);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .view-toggle {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Search bar */
+  .search-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .search-box {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    font-size: 13px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    padding: 0 30px 0 30px;
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: var(--highlight);
+    background: var(--surface);
+  }
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: none;
+    background: var(--surface-3);
+    color: var(--text-sub);
+    font-size: 11px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .search-clear.show { display: flex; }
+
+  /* Filter strips */
+  .filters {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .pill {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .pill.active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+  .pill-sub {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    background: var(--surface-2);
+    border-color: transparent;
+  }
+  .pill-sub.active {
+    background: var(--highlight-soft);
+    color: var(--highlight);
+    border-color: var(--highlight);
+  }
+  .subfilters { margin-top: 5px; }
+
+  /* Main workspace */
+  .main {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+  }
+
+  /* Sidebar (desktop wide only) */
+  .sidebar {
+    display: none;
+    width: 340px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 600;
+  }
+  .sidebar-head {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sidebar-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Leaflet Map container */
+  .map-wrap {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  #map {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+  .leaflet-control-attribution {
+    font-size: 9px !important;
+    opacity: 0.7;
+  }
+
+  /* Custom Leaflet Marker Pin */
+  .hip-marker {
+    background: transparent;
+    border: none;
+  }
+  .pin {
+    transform: translate(-50%, -100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  .pin:hover, .pin.active {
+    transform: translate(-50%, -106%) scale(1.08);
+  }
+  .pin.visited { opacity: 0.72; }
+  .pin-bubble {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    box-shadow: var(--pin-shadow);
+    font-family: Pretendard, sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+  .pin.active .pin-bubble {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+  .pin.saved .pin-bubble {
+    border-color: var(--danger);
+  }
+  .pin-tip {
+    width: 7px; height: 7px;
+    background: var(--surface);
+    border-right: 1.5px solid var(--border);
+    border-bottom: 1.5px solid var(--border);
+    transform: rotate(45deg);
+    margin-top: -4px;
+  }
+  .pin.active .pin-tip {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* Map floating controls */
+  .map-controls {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ctrl-btn {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--pin-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ctrl-btn.gps-active {
+    color: var(--highlight);
+    border-color: var(--highlight);
+  }
+  .map-watermark {
+    position: absolute;
+    left: 12px;
+    bottom: max(22px, env(safe-area-inset-bottom));
+    z-index: 500;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 999px;
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  /* Bottom / Side Detail Sheet */
+  .sheet {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    z-index: 900;
+    background: var(--surface);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    border-top: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    transform: translateY(105%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    max-height: 76%;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .sheet.open { transform: translateY(0); }
+  .sheet-handle {
+    width: 38px; height: 4px;
+    border-radius: 999px;
+    background: var(--border);
+    margin: 9px auto 4px;
+    flex-shrink: 0;
+  }
+  .sheet-body {
+    overflow-y: auto;
+    padding: 8px 16px 14px;
+  }
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text-sub);
+  }
+  .badge.area {
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+  .badge.soon {
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+  .badge.urgent {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  .badge.free {
+    background: var(--green-soft);
+    color: var(--green);
+  }
+  .sheet-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.3;
+    margin: 0 0 3px;
+  }
+  .sheet-meta {
+    font-size: 12px;
+    color: var(--text-sub);
+    line-height: 1.45;
+  }
+  .head-btns {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-btn.saved {
+    color: var(--danger);
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+  .icon-btn.visited {
+    color: var(--green);
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+
+  .cover-img {
+    width: 100%;
+    height: 158px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .cover-placeholder {
+    width: 100%;
+    height: 82px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, var(--surface-2), var(--surface-3));
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+  }
+
+  .summary-box {
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 12px 13px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .summary-item {
+    display: flex;
+    gap: 8px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .summary-label {
+    flex-shrink: 0;
+    font-weight: 800;
+    color: var(--highlight);
+    min-width: 58px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .info-cell {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .info-k {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+  .info-v {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 10px;
+    border-radius: 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .btn.primary {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+
+  /* List View (mobile) */
+  .list-view {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    z-index: 800;
+    overflow-y: auto;
+    padding: 12px 14px max(24px, env(safe-area-inset-bottom));
+    display: none;
+  }
+  .list-view.open { display: block; }
+  .list-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .list-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    cursor: pointer;
+    display: flex;
+    gap: 11px;
+    align-items: center;
+    transition: border-color 0.14s ease;
+  }
+  .list-card.active {
+    border-color: var(--highlight);
+    background: var(--highlight-soft);
+  }
+  .list-thumb {
+    width: 62px; height: 62px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+  .list-info { flex: 1; min-width: 0; }
+  .list-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .list-sub {
+    font-size: 11.5px;
+    color: var(--text-sub);
+    margin-bottom: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--text-sub);
+    font-size: 13px;
+  }
+
+  /* Contact Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.48);
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 360px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .modal-desc {
+    font-size: 12.5px;
+    color: var(--text-sub);
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .modal-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .modal-foot {
+    margin-top: 12px;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* Wide screen (desktop / tablet) */
+  @media (min-width: 880px) {
+    .view-toggle { display: none; }
+    .sidebar { display: flex; }
+    .sheet {
+      position: relative;
+      width: 370px;
+      flex-shrink: 0;
+      max-height: none;
+      height: 100%;
+      border-radius: 0;
+      border-top: none;
+      border-left: 1px solid var(--border);
+      transform: none;
+      display: none;
+      box-shadow: none;
+    }
+    .sheet.open { display: flex; }
+    .sheet-handle { display: none; }
+    .list-view.open { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">
+        <img class="brand-logo" src="mascot.jpg" alt="HIP-POPUP">
+        <div style="min-width:0;">
+          <div class="brand-title">힙팝지도 <span class="brand-handle">@hip_popup</span></div>
+          <div class="brand-sub" id="headerSub">서울 전역 팝업스토어 실시간 지도</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="contact-btn" id="contactBtn">📩 문의</button>
+        <button class="view-toggle" id="viewToggleBtn">☰ 리스트</button>
+      </div>
+    </div>
+
+    <div class="search-row">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="searchInput" type="search" placeholder="브랜드, 지역, 키워드 검색 (예: 더현대, 뷰티, 치이카와)">
+        <button class="search-clear" id="searchClear" title="지우기">✕</button>
+      </div>
+    </div>
+
+    <div class="filters" id="areaFilters"></div>
+    <div class="filters subfilters" id="quickFilters">
+      <button class="pill pill-sub active" data-quick="all">전체</button>
+      <button class="pill pill-sub" data-quick="now">🟢 진행중</button>
+      <button class="pill pill-sub" data-quick="urgent">⚡ 마감임박</button>
+      <button class="pill pill-sub" data-quick="soon">🆕 오픈예정</button>
+      <button class="pill pill-sub" data-quick="noreserve">🚶 예약없음</button>
+      <button class="pill pill-sub" data-quick="free">🆓 무료</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <span id="sidebarCount">서울 팝업 0곳</span>
+        <span style="color:var(--text-muted);font-size:11px;">핀을 눌러 상세 확인</span>
+      </div>
+      <div class="sidebar-list" id="sidebarList"></div>
+    </aside>
+
+    <div class="map-wrap">
+      <div id="map"></div>
+      <div class="map-controls">
+        <button class="ctrl-btn" id="gpsBtn" title="내 위치">⌖</button>
+        <button class="ctrl-btn" id="zoomIn" title="확대">+</button>
+        <button class="ctrl-btn" id="zoomOut" title="축소">−</button>
+        <button class="ctrl-btn" id="resetView" title="서울 전체">🗺</button>
+      </div>
+      <div class="map-watermark">© @hip_popup · 무단 복제·스크래핑 금지</div>
+    </div>
+
+    <aside class="sheet" id="detailSheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </aside>
+
+    <div class="list-view" id="listView">
+      <div class="list-grid" id="listGrid"></div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="contactModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">📩 @hip_popup 협업 · 제보 문의</div>
+      <button class="icon-btn" id="closeContactBtn" title="닫기">✕</button>
+    </div>
+    <div class="modal-desc">
+      팝업스토어 신규 제보, 브랜드 협업·원고 제작, 정보 수정 요청은 아래 채널로 편하게 연락 주세요.
+    </div>
+    <div class="modal-links">
+      <a class="btn primary" href="https://www.instagram.com/hip_popup/" target="_blank" rel="noopener">📸 인스타그램 DM (@hip_popup)</a>
+      <a class="btn" href="https://mail.google.com/mail/?view=cm&fs=1&to=krj9325@gmail.com" target="_blank" rel="noopener">✉️ 이메일 문의 (krj9325@gmail.com)</a>
+    </div>
+    <div class="modal-foot">© 2026 HIP-POPUP · All rights reserved.</div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const AREA_META = [
+  { key: "all", label: "전체", center: [37.542, 127.002], zoom: 12 },
+  { key: "seongsu", label: "성수", center: [37.5433, 127.0555], zoom: 16 },
+  { key: "yeouido", label: "여의도·더현대", center: [37.5259, 126.9284], zoom: 17 },
+  { key: "hongdae", label: "홍대·연남", center: [37.5562, 126.9235], zoom: 15 },
+  { key: "gangnam", label: "강남·압구정", center: [37.513, 127.028], zoom: 13 },
+  { key: "jamsil_jongno", label: "잠실·종로", center: [37.542, 127.042], zoom: 12 },
+  { key: "hannam", label: "한남·용산", center: [37.535, 126.985], zoom: 14 },
+  { key: "saved", label: "♡ 찜", center: [37.542, 127.002], zoom: 12 }
+];
+
+const POPUPS = [
+  // === 성수 · 서울숲 ===
+  {
+    id: "chanel",
+    area: "seongsu",
+    areaLabel: "성수",
+    emoji: "❄️",
+    shortName: "샤넬 홀리데이",
+    title: "샤넬 홀리데이 팝업 성수",
+    category: "명품/뷰티",
+    start: "2026-11-21",
+    end: "2026-12-31",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: true,
+    reserveText: "사전예약/현장대기",
+    hours: "11:00 ~ 20:00 (입장마감 19:30)",
+    address: "서울 성동구 성수이로7가길 9",
+    photo: "chanel.jpg",
+    lat: 37.5432, lng: 127.0566,
+    summary: {
+      photo: "성수 한복판 알프스 설산 산장 & 스키 포토부스",
+      goods: "N°5 윈터 케이스, 라 크렘 망 홀리데이 에디션",
+      tip: "카카오톡 '샤넬 뷰티' 채널 사전 예약 추천 (현장 대기도 가능)"
+    },
+    reserveLabel: "카톡 사전예약 안내",
+    reserveUrl: "https://pf.kakao.com/_xfxfxexj"
+  },
+  {
+    id: "tfactory",
+    area: "seongsu",
+    areaLabel: "성수",
+    emoji: "🎄",
+    shortName: "T팩토리 보물트리",
+    title: "T팩토리 성수 · 화이트 보물트리 & 시드볼트 26",
+    category: "전시/굿즈",
+    start: "2026-11-21",
+    end: "2027-01-24",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "11:00 ~ 20:00 (입장마감 19:30)",
+    address: "서울 성동구 연무장1길 7-1 (T팩토리 성수)",
+    photo: "tfactory.jpg",
+    lat: 37.5446, lng: 127.0504,
+    summary: {
+      photo: "국립박물관 대표 유물로 꾸민 야외 대형 화이트 보물트리",
+      goods: "시드볼트 체험 시 메모리 키링 2개 + SNS 인증 시 오너먼트",
+      tip: "통신사 무관 무료 & 예약 없음! 19:30 마감 전 방문하기"
+    },
+    reserveLabel: "공식 전시 안내",
+    reserveUrl: "https://news.sktelecom.com/233259"
+  },
+  {
+    id: "jjanggu",
+    area: "seongsu",
+    areaLabel: "성수",
+    emoji: "🛸",
+    shortName: "짱구 시공간 대모험",
+    title: "짱구는 못말려 전시 - 놀자! 시공간 대모험",
+    category: "캐릭터/전시",
+    start: "2026-10-17",
+    end: "2027-01-24",
+    fee: "유료 23,000원",
+    isFree: false,
+    reserveNeeded: true,
+    reserveText: "예매 권장",
+    hours: "11:00 ~ 20:00 (입장마감 19:00)",
+    address: "서울 성동구 연무장5길 9-29",
+    photo: "",
+    lat: 37.5435, lng: 127.0532,
+    summary: {
+      photo: "짱구네 집 거실부터 떡잎마을 거리까지 인터랙티브 구현",
+      goods: "방문객 전원 티켓 + 미션 완료 시 우표 스티커 & 한정 굿즈",
+      tip: "예매 플랫폼 '비밀'에서 사전 티켓팅 권장"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "hwahae",
+    area: "seongsu",
+    areaLabel: "성수",
+    emoji: "🧴",
+    shortName: "화해 K-뷰티",
+    title: "화해 K-뷰티 팝업 '피부랑 화해하자'",
+    category: "뷰티/샘플링",
+    start: "2026-12-04",
+    end: "2026-12-06",
+    fee: "얼리버드 9,900원",
+    isFree: false,
+    reserveNeeded: true,
+    reserveText: "티켓 예매/현장",
+    hours: "금·토 10:00~20:00 / 일 10:00~16:00",
+    address: "서울 성동구 연무장길 96 (MM블루)",
+    photo: "",
+    lat: 37.5427, lng: 127.0588,
+    summary: {
+      photo: "아누아·아비브·에스네이처 등 20여 개 K-뷰티 체험존",
+      goods: "본품+샘플 웰컴 기프트백 & 나만의 성분 키링 만들기",
+      tip: "성수역 3번 출구 바로 앞! 단 3일간 운영"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "oliveyoung",
+    area: "seongsu",
+    areaLabel: "성수",
+    emoji: "💚",
+    shortName: "올리브영 어워즈",
+    title: "2026 올리브영 어워즈 팝업스토어",
+    category: "뷰티/어워즈",
+    start: "2026-12-01",
+    end: "2026-12-27",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "현장 방문",
+    hours: "11:00 ~ 21:00",
+    address: "서울 성동구 연무장7길 13 (올리브영N 성수 트렌드팟)",
+    photo: "",
+    lat: 37.5438, lng: 127.0548,
+    summary: {
+      photo: "2026 올리브영 어워즈 수상작 총집합 트로피 존",
+      goods: "어워즈 수상 브랜드 샘플링 및 한정 기획세트",
+      tip: "올리브영N 성수 내 트렌드팟에서 진행, 평일 낮 방문 추천"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "verish",
+    area: "seongsu",
+    areaLabel: "성수",
+    emoji: "🎀",
+    shortName: "베리시×헬로키티",
+    title: "베리시 × 헬로키티 성수 팝업스토어",
+    category: "패션/캐릭터",
+    start: "2026-12-01",
+    end: "2026-12-31",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "11:00 ~ 20:00",
+    address: "서울 성동구 연무장길 38 (베리시 성수 플래그십)",
+    photo: "",
+    lat: 37.5436, lng: 127.0538,
+    summary: {
+      photo: "헬로키티 홀리데이 무드로 꾸민 베리시 서연무장 플래그십",
+      goods: "베리시×헬로키티 한정 콜라보 홈웨어·속옷·파우치",
+      tip: "예약 없이 자유 입장 가능, 성수 연무장길 산책 코스로 딱"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "xyz",
+    area: "seongsu",
+    areaLabel: "성수",
+    emoji: "🎅",
+    shortName: "XYZ성수 EP.6",
+    title: "XYZ성수 EP.6 '걱정 마! 울어도 돼!'",
+    category: "라이프/편집숍",
+    start: "2026-12-01",
+    end: "2026-12-28",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "11:00 ~ 20:00",
+    address: "서울 성동구 연무장길 37-21 (XYZ성수)",
+    photo: "",
+    lat: 37.5439, lng: 127.0541,
+    summary: {
+      photo: "'산타는 없거든' 테마로 꾸민 B1~2F 편집숍 공간",
+      goods: "2층 SNS 태그 시 하트 핫팩 증정 & 시오사쿠 2027 캘린더",
+      tip: "베이커리·패션·향수·꽃·티 브랜드가 한 건물에 모여 있음"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "fable",
+    area: "seongsu",
+    areaLabel: "성수",
+    emoji: "🌲",
+    shortName: "페이블 향수",
+    title: "페이블(FABLE) 향수 팝업 - UNFINISHED FABLE",
+    category: "뷰티/향수",
+    start: "2026-12-01",
+    end: "2026-12-28",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "11:00 ~ 20:00",
+    address: "서울 성동구 연무장17길 5 (LCDC SEOUL 1층)",
+    photo: "",
+    lat: 37.5419, lng: 127.0604,
+    summary: {
+      photo: "자연과 기술, 향기가 어우러진 미니멀 인스톨레이션",
+      goods: "신규 니치 향수 브랜드 페이블 첫 오프라인 시향",
+      tip: "LCDC 1층 DDMMYY 공간에서 진행, 윗층 카페와 묶어 가기 좋음"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "glampalm",
+    area: "seongsu",
+    areaLabel: "성수",
+    emoji: "💇‍♀️",
+    shortName: "글램팜 백스테이지",
+    title: "글램팜 팝업 '백스테이지 인 성수'",
+    category: "뷰티/체험",
+    start: "2026-12-05",
+    end: "2026-12-13",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "현장웨이팅/주말예약",
+    hours: "11:00 ~ 20:00",
+    address: "서울 성동구 성수이로 72 (스테이지X 성수 차봇)",
+    photo: "",
+    lat: 37.5417, lng: 127.0561,
+    summary: {
+      photo: "연말 백스테이지 컨셉의 헤어 스타일링 체험 공간",
+      goods: "주말 1:1 글램 스타일링 체험 (네이버 사전예약)",
+      tip: "현금 없는 매장으로 운영, 호출 후 10분 내 입장 필수"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "canadagoose",
+    area: "seongsu",
+    areaLabel: "성수",
+    emoji: "🧥",
+    shortName: "캐나다구스 성수",
+    title: "캐나다구스 무신사 엠프티 성수 팝업",
+    category: "패션/아우터",
+    start: "2026-11-26",
+    end: "2026-12-06",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "11:00 ~ 20:00",
+    address: "서울 성동구 성수이로 97 (무신사 엠프티 성수)",
+    photo: "",
+    lat: 37.5441, lng: 127.0558,
+    summary: {
+      photo: "겨울 아우터 아카이브와 무신사 엠프티 공간 연출",
+      goods: "캐나다구스 신상 윈터 컬렉션 직접 착용 가능",
+      tip: "이번 주 일요일(12/6) 마감! 성수역 3번 출구 도보 3분"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "taeyeon",
+    area: "seongsu",
+    areaLabel: "성수",
+    emoji: "🎤",
+    shortName: "태연 NU:SPECIAL",
+    title: "태연 정규 4집 팝업 'NU : SPECIAL'",
+    category: "K-POP/전시",
+    start: "2026-12-01",
+    end: "2026-12-07",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: true,
+    reserveText: "사전예약",
+    hours: "11:00 ~ 20:00",
+    address: "서울 성동구 연무장길 95 (MM성수)",
+    photo: "",
+    lat: 37.5429, lng: 127.0585,
+    summary: {
+      photo: "태연 정규 4집 컨셉 포토존 및 청음 공간",
+      goods: "앨범 발매 기념 오피셜 MD 및 스페셜 포토카드",
+      tip: "12월 7일 종료, 사전예약 회차 확인 필수"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+
+  // === 한남 · 용산 ===
+  {
+    id: "wgift",
+    area: "hannam",
+    areaLabel: "한남·용산",
+    emoji: "🎁",
+    shortName: "W한남 기프트샵",
+    title: "W컨셉 W한남 'W 기프트샵'",
+    category: "패션/선물",
+    start: "2026-11-26",
+    end: "2026-12-25",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "11:00 ~ 20:00",
+    address: "서울 용산구 이태원로54길 23 (W한남 B1)",
+    photo: "wgift.png",
+    lat: 37.5378, lng: 127.0014,
+    summary: {
+      photo: "어그·세이투셰·TWB 등 30여 개 연말 선물 큐레이션",
+      goods: "아이헤이트먼데이 단독 양말 & 회원/구매 시 엽서·캔들 증정",
+      tip: "방문 전 W컨셉 앱 로그인 미리 켜 두고 들어가면 혜택 챙기기 편함"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "gelato",
+    area: "hannam",
+    areaLabel: "한남·용산",
+    emoji: "🎄",
+    shortName: "젤라또피케×산리오",
+    title: "젤라또 피케 그랑 메종 한남 × 산리오 홀리데이",
+    category: "F&B/쇼룸",
+    start: "2026-11-12",
+    end: "2026-12-25",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "11:00 ~ 20:00",
+    address: "서울 용산구 한남동 (젤라또 피케 그랑 메종 한남)",
+    photo: "",
+    lat: 37.5364, lng: 127.0005,
+    summary: {
+      photo: "단독주택 야외 테라스 대형 홀리데이 트리 포토존",
+      goods: "산리오 홀리데이 파자마 & 한남 단독 피케 카페 시즌 크레페",
+      tip: "조명 켜지는 해 질 무렵(17시 이후) 방문 추천"
+    },
+    reserveLabel: "네이버 지도 보기",
+    reserveUrl: "https://map.naver.com/p/search/%EC%A0%A4%EB%9D%BC%EB%98%90%ED%94%BC%EC%BC%80%20%ED%95%9C%EB%82%A8"
+  },
+  {
+    id: "daebbang",
+    area: "hannam",
+    areaLabel: "한남·용산",
+    emoji: "🧸",
+    shortName: "대빵소품샵 용산",
+    title: "대빵소품샵 '메리 도파민마스'",
+    category: "캐릭터/굿즈",
+    start: "2026-12-01",
+    end: "2026-12-15",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "10:30 ~ 22:00",
+    address: "서울 용산구 한강대로23길 55 (아이파크몰 리빙파크 3F)",
+    photo: "",
+    lat: 37.5298, lng: 126.9648,
+    summary: {
+      photo: "대형 리본 & 크리스마스 선물상자 트리 포토존",
+      goods: "먼작귀·짱구·패트와 매트 굿즈 & 방문 시 랜덤 키링 증정",
+      tip: "1돈 골드바 경품 이벤트 및 인형뽑기 게임 운영"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+
+  // === 여의도 · 더현대서울 ===
+  {
+    id: "thehyundai_xmas",
+    area: "yeouido",
+    areaLabel: "여의도",
+    emoji: "🗽",
+    shortName: "더현대 크리스마스",
+    title: "더현대 서울 크리스마스 빌리지 (NYC 1985)",
+    category: "전시/크리스마스",
+    start: "2026-11-10",
+    end: "2026-12-31",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: true,
+    reserveText: "사전예약/현장웨이팅",
+    hours: "월-목 10:30~20:00 / 금-일 10:30~20:30",
+    address: "서울 영등포구 여의대로 108 (더현대 서울 5F 사운즈포레스트)",
+    photo: "",
+    lat: 37.5259, lng: 126.9284,
+    summary: {
+      photo: "1985년 뉴욕 요크빌 거리와 옐로캡, 대형 크리스마스 마켓",
+      goods: "해리 베어·오너먼트 등 더현대 크리스마스 리미티드 굿즈",
+      tip: "1시간 단위 사전예약 (15분 지각 시 입장 불가) 또는 현장 웨이팅"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "chiikawa",
+    area: "yeouido",
+    areaLabel: "여의도",
+    emoji: "💊",
+    shortName: "치이카와 클리닉",
+    title: "치이카와 클리닉 팝업",
+    category: "캐릭터/굿즈",
+    start: "2026-11-27",
+    end: "2027-01-10",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: true,
+    reserveText: "100% 사전예약",
+    hours: "월-목 10:30~20:00 / 금-일 10:30~20:30",
+    address: "서울 영등포구 여의대로 108 (더현대 서울 5F 웨이브서울)",
+    photo: "",
+    lat: 37.5262, lng: 126.9288,
+    summary: {
+      photo: "치이카와·하치와레·우사기 클리닉 테마 포토존",
+      goods: "클리닉 에디션 인형·키링 등 한정 굿즈",
+      tip: "현장 대기 불가! 2차 사전예약 오픈(12/7 14:00) 노려보기"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "hybe_holiday",
+    area: "yeouido",
+    areaLabel: "여의도",
+    emoji: "🏠",
+    shortName: "하이브 홀리데이",
+    title: "하이브 뮤직그룹 2027 시즌그리팅 'HOLIDAY HOUSE'",
+    category: "K-POP/굿즈",
+    start: "2026-12-03",
+    end: "2026-12-13",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: true,
+    reserveText: "네이버 사전예약 우선",
+    hours: "월-목 10:30~20:00 / 금-일 10:30~20:30",
+    address: "서울 영등포구 여의대로 108 (더현대 서울 B1 아이코닉)",
+    photo: "",
+    lat: 37.5256, lng: 126.9280,
+    summary: {
+      photo: "세븐틴·엔하이픈·아일릿 등 하이브 10팀 홀리데이 하우스",
+      goods: "2027 시즌그리팅 및 팝업 한정 홀리데이 MD",
+      tip: "12/3(목) 오픈! 단 11일간 운영하므로 네이버 예약 미리 확인"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "kimyeonkoung",
+    area: "yeouido",
+    areaLabel: "여의도",
+    emoji: "🏐",
+    shortName: "신인감독 김연경2",
+    title: "신인감독 김연경2 팝업스토어",
+    category: "스포츠/콘텐츠",
+    start: "2026-12-05",
+    end: "2026-12-16",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: true,
+    reserveText: "사전예약/현장",
+    hours: "월-목 10:30~19:30 / 금-일 10:30~20:00",
+    address: "서울 영등포구 여의대로 108 (더현대 서울 5F 웨이브서울)",
+    photo: "",
+    lat: 37.5261, lng: 126.9279,
+    summary: {
+      photo: "코트 위 포토존 & 선수 라커룸 그대로 재현",
+      goods: "사전예약자 한정 친필 싸인볼·유니폼 추첨 & 리워드 스티커",
+      tip: "12/5(토) 오픈! 5층 크리스마스 빌리지와 함께 묶어 보기 좋음"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "tamagotchi",
+    area: "yeouido",
+    areaLabel: "여의도",
+    emoji: "🐣",
+    shortName: "다마고치 30주년",
+    title: "다마고치 30주년 생일 파티 팝업",
+    category: "캐릭터/게임",
+    start: "2026-11-20",
+    end: "2026-12-03",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: true,
+    reserveText: "사전예약/현장",
+    hours: "10:30 ~ 20:00",
+    address: "서울 영등포구 여의대로 108 (더현대 서울 5F)",
+    photo: "",
+    lat: 37.5257, lng: 126.9289,
+    summary: {
+      photo: "다마고치 30주년 아카이브 & 네온 플래닛츠 체험존",
+      goods: "미니게임 성공 시 스페셜 포토카드 & 30주년 기기",
+      tip: "내일(12/3) 종료! 마지막 찬스"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+
+  // === 강남 · 압구정 · 코엑스 ===
+  {
+    id: "naver_webtoon",
+    area: "gangnam",
+    areaLabel: "강남·코엑스",
+    emoji: "📱",
+    shortName: "네이버웹툰 리와인드",
+    title: "네이버웹툰 팝업 '리와인드(REWIND)'",
+    category: "콘텐츠/굿즈",
+    start: "2026-12-02",
+    end: "2026-12-06",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "현장 방문",
+    hours: "10:30 ~ 22:00",
+    address: "서울 강남구 영동대로 513 (스타필드 코엑스몰)",
+    photo: "",
+    lat: 37.5116, lng: 127.0592,
+    summary: {
+      photo: "2026 인기 웹툰 명장면 리와인드 아카이브 존",
+      goods: "인기 웹툰 작품별 한정 굿즈 및 포토부스",
+      tip: "오늘(12/2) 오픈, 이번 주 일요일(12/6)까지 5일간만 진행"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "txt_ppulbatu",
+    area: "gangnam",
+    areaLabel: "강남·고속터미널",
+    emoji: "🍪",
+    shortName: "투바투 뿔바투",
+    title: "투모로우바이투게더 'PPULBATU COOKIE HAUS'",
+    category: "K-POP/캐릭터",
+    start: "2026-12-04",
+    end: "2026-12-13",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: true,
+    reserveText: "사전예약",
+    hours: "10:30 ~ 20:00",
+    address: "서울 서초구 신반포로 176 (신세계백화점 강남점 B1)",
+    photo: "",
+    lat: 37.5048, lng: 127.0045,
+    summary: {
+      photo: "달콤한 쿠키 하우스로 변신한 뿔바투 캐릭터 공간",
+      goods: "뿔바투 홀리데이 쿠키 하우스 에디션 굿즈",
+      tip: "12/4(금) 오픈, 신세계 강남점 B1 특설 행사장"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "pubilla",
+    area: "gangnam",
+    areaLabel: "강남·고속터미널",
+    emoji: "🐻‍❄️",
+    shortName: "푸빌라 위시 가든",
+    title: "신세계 푸빌라 위시 가든",
+    category: "캐릭터/크리스마스",
+    start: "2026-12-01",
+    end: "2026-12-27",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "10:30 ~ 22:00",
+    address: "서울 서초구 사평대로 205 (파미에스테이션 포켓가든)",
+    photo: "",
+    lat: 37.5042, lng: 127.0056,
+    summary: {
+      photo: "겨울 정원 속 대형 푸빌라 크리스마스 포토존",
+      goods: "푸빌라 시즌 소품 & 연말 위시 카드 이벤트",
+      tip: "예약 없이 자유롭게 사진 찍기 좋은 실내 포토스팟"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "asics_juntaekim",
+    area: "gangnam",
+    areaLabel: "압구정",
+    emoji: "👟",
+    shortName: "아식스×준태킴",
+    title: "아식스 × 준태킴 팝업 전시",
+    category: "패션/전시",
+    start: "2026-11-21",
+    end: "2026-12-04",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "12:00 ~ 20:00",
+    address: "서울 강남구 선릉로157길 20-4 (웍스아웃 압구정점 2F)",
+    photo: "",
+    lat: 37.5258, lng: 127.0385,
+    summary: {
+      photo: "준태킴 특유의 해체주의 무드와 아식스 협업 전시",
+      goods: "아식스 × 준태킴 콜라보 스니커즈 및 아카이브",
+      tip: "이번 주 금요일(12/4) 종료! 압구정로데오역 인근"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+
+  // === 홍대 · 연남 · 합정 ===
+  {
+    id: "chimchakman",
+    area: "hongdae",
+    areaLabel: "홍대",
+    emoji: "🎁",
+    shortName: "침착맨 선물가게",
+    title: "침착맨 팝업 '침착한 선물가게'",
+    category: "콘텐츠/굿즈",
+    start: "2026-12-04",
+    end: "2026-12-31",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: true,
+    reserveText: "예약/현장 확인",
+    hours: "11:00 ~ 21:00",
+    address: "서울 마포구 홍대입구 일대",
+    photo: "",
+    lat: 37.5568, lng: 126.9242,
+    summary: {
+      photo: "침착맨 특유의 B급 감성 연말 선물가게 컨셉",
+      goods: "침착한 선물가게 연말 한정 MD & 포토카드",
+      tip: "12/4(금) 오픈! 12월 말까지 넉넉하게 운영"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "mofusand",
+    area: "hongdae",
+    areaLabel: "홍대·연남",
+    emoji: "🐱",
+    shortName: "모프샌드 홍대",
+    title: "모프샌드(mofusand) 홍대 팝업",
+    category: "캐릭터/굿즈",
+    start: "2026-11-27",
+    end: "2026-12-20",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "11:00 ~ 21:00",
+    address: "서울 마포구 월드컵북로2길 29 (제로퍼센트 서울)",
+    photo: "",
+    lat: 37.5597, lng: 126.9234,
+    summary: {
+      photo: "상어냥·새우냥 등 모프샌드 고양이 캐릭터 포토존",
+      goods: "일본 직수입 및 국내 한정 모프샌드 봉제인형·문구",
+      tip: "홍대입구역 2번 출구 연남동 초입, 예약 없이 편하게 방문"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "puppetsunsun",
+    area: "hongdae",
+    areaLabel: "홍대",
+    emoji: "💙",
+    shortName: "퍼펫순순 첫 팝업",
+    title: "퍼펫순순 한국 첫 공식 팝업",
+    category: "캐릭터/굿즈",
+    start: "2026-11-27",
+    end: "2026-12-10",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "11:00 ~ 22:00",
+    address: "서울 마포구 양화로 188 (AK플라자 홍대 1F)",
+    photo: "",
+    lat: 37.5575, lng: 126.9249,
+    summary: {
+      photo: "일본 인기 파란 털 인형 퍼펫순순 한국 상륙 기념 포토존",
+      goods: "한국 오리지널 굿즈 약 30종 단독 판매",
+      tip: "홍대입구역 4번 출구 바로 연결, 밤 10시까지 운영"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "mr_donothing",
+    area: "hongdae",
+    areaLabel: "홍대",
+    emoji: "🛋️",
+    shortName: "미스터두낫띵",
+    title: "미스터두낫띵(Mr. Donothing) 팝업스토어",
+    category: "캐릭터/라이프",
+    start: "2026-11-17",
+    end: "2026-12-13",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "11:00 ~ 21:00",
+    address: "서울 마포구 어울마당로 65 (KT&G 상상마당 홍대 2F)",
+    photo: "",
+    lat: 37.5508, lng: 126.9212,
+    summary: {
+      photo: "아무것도 하기 싫은 표정의 캐릭터와 쉬어가는 라운지",
+      goods: "의류, 무드등, 리빙 굿즈 및 팝업 할인 품목",
+      tip: "상상마당 2층 디자인스퀘어 내 위치, 부담 없이 들르기 좋음"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+
+  // === 잠실 · 종로/북촌 ===
+  {
+    id: "lotte_xmas",
+    area: "jamsil_jongno",
+    areaLabel: "잠실",
+    emoji: "🎡",
+    shortName: "롯데타운 크리스마스",
+    title: "2026 롯데타운 크리스마스 마켓",
+    category: "마켓/크리스마스",
+    start: "2026-11-19",
+    end: "2027-01-03",
+    fee: "일반 무료 / 패스트트랙 유료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "현장웨이팅/패스트트랙",
+    hours: "11:30 ~ 22:00",
+    address: "서울 송파구 올림픽로 300 (롯데월드타워 월드파크 잔디광장)",
+    photo: "",
+    lat: 37.5136, lng: 127.1025,
+    summary: {
+      photo: "초대형 크리스마스 트리 & 유럽풍 마켓 부스 야경",
+      goods: "크리스마스 오너먼트, 글뤼바인, 연말 기프트 마켓",
+      tip: "해 질 녘 점등 시간(17:30~) 이후 방문 추천, 주말은 웨이팅 있음"
+    },
+    reserveLabel: "네이버 지도 보기",
+    reserveUrl: "https://map.naver.com/p/search/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C%ED%83%80%EC%9B%8C%20%EC%9B%94%EB%93%9C%ED%8C%8C%ED%81%AC"
+  },
+  {
+    id: "tiffany",
+    area: "jamsil_jongno",
+    areaLabel: "잠실",
+    emoji: "💎",
+    shortName: "티파니 홀리데이 카페",
+    title: "티파니앤코 '하우스 오브 아이콘' 홀리데이 카페",
+    category: "명품/카페",
+    start: "2026-11-20",
+    end: "2027-01-03",
+    fee: "관람 무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "현장 방문",
+    hours: "10:30 ~ 20:00",
+    address: "서울 송파구 올림픽로 300 (롯데백화점 에비뉴엘 잠실 1F)",
+    photo: "",
+    lat: 37.5131, lng: 127.1018,
+    summary: {
+      photo: "티파니 블루 박스로 쌓아 올린 스파클링 크리스마스 트리",
+      goods: "홀리데이 시즌 스페셜 음료 및 디저트",
+      tip: "에비뉴엘 1층 관람 후 야외 월드파크 크리스마스 마켓 동선 추천"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "barbour_xmas",
+    area: "jamsil_jongno",
+    areaLabel: "잠실",
+    emoji: "🧣",
+    shortName: "바버 크리스마스",
+    title: "바버(Barbour) 크리스마스 마켓 팝업스토어",
+    category: "패션/라이프",
+    start: "2026-11-19",
+    end: "2027-01-03",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "10:30 ~ 22:00",
+    address: "서울 송파구 올림픽로 300 (잠실 롯데월드몰)",
+    photo: "",
+    lat: 37.5139, lng: 127.1032,
+    summary: {
+      photo: "영국 감성 체크 패턴과 홀리데이 마켓 무드",
+      goods: "바버 왁스 자켓, 머플러, 연말 기프트 패키지",
+      tip: "롯데월드몰 실내라 따뜻하게 구경하기 좋음"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "beanpole_bukchon",
+    area: "jamsil_jongno",
+    areaLabel: "종로·북촌",
+    emoji: "🏯",
+    shortName: "빈폴 한옥 전시",
+    title: "빈폴 '한옥 오브 큐리오시티(HANOK OF CURIOSITY)'",
+    category: "패션/전시",
+    start: "2026-12-01",
+    end: "2027-01-10",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "11:00 ~ 19:00",
+    address: "서울 종로구 북촌 일대",
+    photo: "",
+    lat: 37.5818, lng: 126.9835,
+    summary: {
+      photo: "고즈넉한 북촌 한옥 공간과 빈폴 헤리티지 컬렉션",
+      goods: "한옥 전시 한정 아카이브 굿즈 및 체험 프로그램",
+      tip: "어제(12/1) 새로 오픈! 북촌 산책하며 들르기 좋은 한옥 팝업"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  },
+  {
+    id: "isedol_ikseon",
+    area: "jamsil_jongno",
+    areaLabel: "종로·익선",
+    emoji: "🌌",
+    shortName: "이세계아이돌 익선",
+    title: "이세계아이돌 팝업 'Across Dimensions'",
+    category: "콘텐츠/굿즈",
+    start: "2026-11-27",
+    end: "2026-12-06",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: true,
+    reserveText: "사전예약",
+    hours: "11:00 ~ 20:00",
+    address: "서울 종로구 익선동 (스테이지 엑스 익선28)",
+    photo: "",
+    lat: 37.5734, lng: 126.9896,
+    summary: {
+      photo: "이세계아이돌 멤버별 차원을 넘나드는 미디어 전시",
+      goods: "익선28 팝업 한정 MD 및 포토존",
+      tip: "이번 주 일요일(12/6) 마감! 예약 타임 확인 필요"
+    },
+    reserveLabel: "",
+    reserveUrl: ""
+  }
+];
+
+function getPopupStatus(p) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const [sy, sm, sd] = p.start.split("-").map(Number);
+  const [ey, em, ed] = p.end.split("-").map(Number);
+  const startD = new Date(sy, sm - 1, sd);
+  const endD = new Date(ey, em - 1, ed);
+
+  if (today < startD) {
+    const diff = Math.round((startD - today) / 86400000);
+    return {
+      code: "soon",
+      label: diff === 1 ? "내일 오픈" : `${sm}.${String(sd).padStart(2,"0")} 오픈`,
+      badgeClass: "soon",
+      isUrgent: false,
+      isNow: false,
+      isSoon: true
+    };
+  }
+  const left = Math.round((endD - today) / 86400000);
+  if (left < 0) return { code: "ended", label: "종료", badgeClass: "", isUrgent: false, isNow: false, isSoon: false };
+  if (left === 0) return { code: "urgent", label: "오늘 마감", badgeClass: "urgent", isUrgent: true, isNow: true, isSoon: false };
+  if (left <= 5) return { code: "urgent", label: `D-${left} 마감임박`, badgeClass: "urgent", isUrgent: true, isNow: true, isSoon: false };
+  return { code: "now", label: "진행중", badgeClass: "", isUrgent: false, isNow: true, isSoon: false };
+}
+
+let currentArea = "all";
+let currentQuick = "all";
+let searchQuery = "";
+let selectedId = null;
+let isListView = false;
+let markersMap = {};
+let userMarker = null;
+
+// Init Leaflet Map
+const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+const map = L.map("map", {
+  zoomControl: false,
+  attributionControl: true
+}).setView([37.542, 127.002], 12);
+
+const tileUrl = isDark
+  ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+  : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+
+L.tileLayer(tileUrl, {
+  subdomains: "abcd",
+  maxZoom: 19,
+  attribution: "&copy; OpenStreetMap &copy; CARTO"
+}).addTo(map);
+
+const detailSheet = document.getElementById("detailSheet");
+const sheetBody = document.getElementById("sheetBody");
+const listView = document.getElementById("listView");
+const listGrid = document.getElementById("listGrid");
+const sidebarList = document.getElementById("sidebarList");
+const sidebarCount = document.getElementById("sidebarCount");
+const viewToggleBtn = document.getElementById("viewToggleBtn");
+const areaFiltersEl = document.getElementById("areaFilters");
+const searchInput = document.getElementById("searchInput");
+const searchClear = document.getElementById("searchClear");
+const headerSub = document.getElementById("headerSub");
+const gpsBtn = document.getElementById("gpsBtn");
+
+function isSaved(id) { return localStorage.getItem("hip_save_" + id) === "1"; }
+function isVisited(id) { return localStorage.getItem("hip_visit_" + id) === "1"; }
+
+function toggleSave(id) {
+  localStorage.setItem("hip_save_" + id, isSaved(id) ? "0" : "1");
+  refreshAll();
+}
+function toggleVisited(id) {
+  localStorage.setItem("hip_visit_" + id, isVisited(id) ? "0" : "1");
+  refreshAll();
+}
+
+function getFilteredPopups() {
+  const q = searchQuery.trim().toLowerCase();
+  return POPUPS.filter(p => {
+    const st = getPopupStatus(p);
+    if (currentArea === "saved" && !isSaved(p.id)) return false;
+    if (currentArea !== "all" && currentArea !== "saved" && p.area !== currentArea) return false;
+    if (currentQuick === "now" && !st.isNow) return false;
+    if (currentQuick === "urgent" && !st.isUrgent) return false;
+    if (currentQuick === "soon" && !st.isSoon) return false;
+    if (currentQuick === "noreserve" && p.reserveNeeded) return false;
+    if (currentQuick === "free" && !p.isFree) return false;
+    if (q) {
+      const hay = `${p.title} ${p.shortName} ${p.areaLabel} ${p.category} ${p.address}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderAreaFilters() {
+  const counts = { all: POPUPS.length, saved: POPUPS.filter(p => isSaved(p.id)).length };
+  POPUPS.forEach(p => { counts[p.area] = (counts[p.area] || 0) + 1; });
+  areaFiltersEl.innerHTML = AREA_META.map(a => `
+    <button class="pill ${currentArea === a.key ? "active" : ""}" data-area="${a.key}">
+      ${a.label} ${counts[a.key] || 0}
+    </button>
+  `).join("");
+}
+
+function renderPins() {
+  Object.values(markersMap).forEach(m => map.removeLayer(m));
+  markersMap = {};
+
+  const list = getFilteredPopups();
+  list.forEach(p => {
+    const cls = "pin"
+      + (p.id === selectedId ? " active" : "")
+      + (isSaved(p.id) ? " saved" : "")
+      + (isVisited(p.id) ? " visited" : "");
+
+    const icon = L.divIcon({
+      className: "hip-marker",
+      iconSize: [0, 0],
+      iconAnchor: [0, 0],
+      html: `<div class="${cls}">
+               <div class="pin-bubble"><span>${p.emoji}</span><span>${p.shortName}</span></div>
+               <div class="pin-tip"></div>
+             </div>`
+    });
+    const marker = L.marker([p.lat, p.lng], { icon }).addTo(map);
+    marker.on("click", (e) => {
+      L.DomEvent.stopPropagation(e);
+      selectPopup(p.id, true);
+    });
+    markersMap[p.id] = marker;
+  });
+}
+
+function renderSheet(id) {
+  const p = POPUPS.find(x => x.id === id);
+  if (!p) return;
+  const st = getPopupStatus(p);
+  const saved = isSaved(p.id);
+  const visited = isVisited(p.id);
+  const naverUrl = "https://map.naver.com/p/search/" + encodeURIComponent(p.address);
+  const kakaoUrl = "https://map.kakao.com/link/search/" + encodeURIComponent(p.address);
+  const isOfficial = p.reserveUrl && (
+    p.reserveUrl.includes("pf.kakao.com") ||
+    p.reserveUrl.includes("news.sktelecom.com") ||
+    p.reserveUrl.includes("map.naver.com")
+  );
+  const infoUrl = isOfficial
+    ? p.reserveUrl
+    : "https://search.naver.com/search.naver?query=" + encodeURIComponent(p.title);
+  const infoLabel = isOfficial ? p.reserveLabel : "네이버에서 정보·예약 보기";
+
+  const mediaHtml = p.photo
+    ? `<img class="cover-img" src="${p.photo}" alt="${p.title}">`
+    : `<div class="cover-placeholder">
+         <div>
+           <div style="font-size:11.5px;font-weight:700;color:var(--text-sub);margin-bottom:3px;">${p.category} · ${p.areaLabel}</div>
+           <div style="font-size:15px;font-weight:800;">${p.shortName}</div>
+         </div>
+         <div style="font-size:34px;">${p.emoji}</div>
+       </div>`;
+
+  sheetBody.innerHTML = `
+    <div class="sheet-head">
+      <div style="min-width:0;">
+        <div class="badges">
+          <span class="badge area">${p.areaLabel}</span>
+          ${st.label ? `<span class="badge ${st.badgeClass}">${st.label}</span>` : ''}
+          <span class="badge ${p.isFree ? "free" : ""}">${p.fee}</span>
+        </div>
+        <h2 class="sheet-title">${p.title}</h2>
+        <div class="sheet-meta">${p.address}</div>
+      </div>
+      <div class="head-btns">
+        <button class="icon-btn ${visited ? "visited" : ""}" id="visitBtn" title="다녀옴 체크">${visited ? "✓" : "○"}</button>
+        <button class="icon-btn ${saved ? "saved" : ""}" id="saveBtn" title="찜하기">${saved ? "♥" : "♡"}</button>
+        <button class="icon-btn" id="closeSheetBtn" title="닫기">✕</button>
+      </div>
+    </div>
+
+    ${mediaHtml}
+
+    <div class="summary-box">
+      <div class="summary-item"><span class="summary-label">📸 포인트</span><span>${p.summary.photo}</span></div>
+      <div class="summary-item"><span class="summary-label">🎁 혜택·굿즈</span><span>${p.summary.goods}</span></div>
+      <div class="summary-item"><span class="summary-label">💡 방문 팁</span><span>${p.summary.tip}</span></div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-cell"><div class="info-k">운영 기간</div><div class="info-v">${p.start.slice(2).replace(/-/g,".")} ~ ${p.end.slice(5).replace(/-/g,".")}</div></div>
+      <div class="info-cell"><div class="info-k">예약 여부</div><div class="info-v">${p.reserveText}</div></div>
+      <div class="info-cell" style="grid-column:1/-1;"><div class="info-k">운영 시간</div><div class="info-v">${p.hours}</div></div>
+    </div>
+
+    <div class="actions">
+      <a class="btn primary" href="${naverUrl}" target="_blank" rel="noopener">🗺️ 네이버지도</a>
+      <a class="btn" href="${kakaoUrl}" target="_blank" rel="noopener">🟡 카카오맵</a>
+      <a class="btn" href="${infoUrl}" target="_blank" rel="noopener" style="grid-column:1/-1;">🔍 ${infoLabel}</a>
+    </div>
+  `;
+
+  document.getElementById("saveBtn").onclick = () => toggleSave(p.id);
+  document.getElementById("visitBtn").onclick = () => toggleVisited(p.id);
+  document.getElementById("closeSheetBtn").onclick = () => {
+    detailSheet.classList.remove("open");
+    selectedId = null;
+    renderPins();
+    renderLists();
+  };
+}
+
+function makeCardHtml(p) {
+  const st = getPopupStatus(p);
+  const thumb = p.photo
+    ? `<img class="list-thumb" src="${p.photo}" alt="${p.title}">`
+    : `<div class="list-thumb">${p.emoji}</div>`;
+  return `
+    ${thumb}
+    <div class="list-info">
+      <div class="list-name">${p.title}</div>
+      <div class="list-sub">${p.areaLabel} · ${p.start.slice(5).replace(/-/g,".")}~${p.end.slice(5).replace(/-/g,".")} · ${p.reserveText}</div>
+      <div class="badges" style="margin:0;">
+        ${st.label ? `<span class="badge ${st.badgeClass}">${st.label}</span>` : ''}
+        <span class="badge ${p.isFree ? "free" : ""}">${p.fee}</span>
+        ${isSaved(p.id) ? '<span class="badge urgent">♥ 찜</span>' : ''}
+        ${isVisited(p.id) ? '<span class="badge free">✓ 방문</span>' : ''}
+      </div>
+    </div>
+  `;
+}
+
+function renderLists() {
+  const list = getFilteredPopups();
+  headerSub.textContent = `서울 전역 팝업 ${POPUPS.length}곳 · 현재 ${list.length}곳 표시`;
+  sidebarCount.textContent = `서울 팝업 ${list.length}곳`;
+
+  const renderInto = (container) => {
+    container.innerHTML = "";
+    if (!list.length) {
+      container.innerHTML = `<div class="empty-state">조건에 맞는 팝업이 없어요.<br>검색어나 필터를 초기화해 보세요.</div>`;
+      return;
+    }
+    list.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "list-card" + (p.id === selectedId ? " active" : "");
+      card.innerHTML = makeCardHtml(p);
+      card.onclick = () => {
+        if (isListView) {
+          isListView = false;
+          listView.classList.remove("open");
+          viewToggleBtn.textContent = "☰ 리스트";
+        }
+        selectPopup(p.id, true);
+      };
+      container.appendChild(card);
+    });
+  };
+  renderInto(listGrid);
+  renderInto(sidebarList);
+}
+
+function selectPopup(id, shouldPan) {
+  selectedId = id;
+  const p = POPUPS.find(x => x.id === id);
+  renderPins();
+  renderLists();
+  renderSheet(id);
+  detailSheet.classList.add("open");
+  if (shouldPan && p) {
+    map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 15), { duration: 0.45 });
+  }
+}
+
+function refreshAll() {
+  renderAreaFilters();
+  renderPins();
+  renderLists();
+  if (selectedId && detailSheet.classList.contains("open")) {
+    renderSheet(selectedId);
+  }
+}
+
+areaFiltersEl.addEventListener("click", (e) => {
+  const btn = e.target.closest(".pill");
+  if (!btn) return;
+  currentArea = btn.dataset.area;
+  detailSheet.classList.remove("open");
+  selectedId = null;
+  refreshAll();
+  const meta = AREA_META.find(a => a.key === currentArea);
+  if (meta) map.flyTo(meta.center, meta.zoom, { duration: 0.5 });
+});
+
+document.getElementById("quickFilters").addEventListener("click", (e) => {
+  const btn = e.target.closest(".pill");
+  if (!btn) return;
+  document.querySelectorAll("#quickFilters .pill").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  currentQuick = btn.dataset.quick;
+  refreshAll();
+});
+
+searchInput.addEventListener("input", () => {
+  searchQuery = searchInput.value;
+  searchClear.classList.toggle("show", searchQuery.length > 0);
+  refreshAll();
+});
+searchClear.addEventListener("click", () => {
+  searchInput.value = "";
+  searchQuery = "";
+  searchClear.classList.remove("show");
+  refreshAll();
+});
+
+viewToggleBtn.addEventListener("click", () => {
+  isListView = !isListView;
+  listView.classList.toggle("open", isListView);
+  viewToggleBtn.textContent = isListView ? "🗺 지도" : "☰ 리스트";
+});
+
+document.getElementById("zoomIn").onclick = () => map.zoomIn();
+document.getElementById("zoomOut").onclick = () => map.zoomOut();
+document.getElementById("resetView").onclick = () => {
+  currentArea = "all";
+  refreshAll();
+  map.flyTo([37.542, 127.002], 12, { duration: 0.5 });
+};
+
+gpsBtn.addEventListener("click", () => {
+  if (!navigator.geolocation) return;
+  gpsBtn.classList.add("gps-active");
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const { latitude, longitude } = pos.coords;
+      if (userMarker) map.removeLayer(userMarker);
+      userMarker = L.circleMarker([latitude, longitude], {
+        radius: 8,
+        color: "#ffffff",
+        weight: 3,
+        fillColor: "#0057ff",
+        fillOpacity: 1
+      }).addTo(map);
+      map.flyTo([latitude, longitude], 15, { duration: 0.5 });
+    },
+    () => { gpsBtn.classList.remove("gps-active"); },
+    { enableHighAccuracy: true, timeout: 6000 }
+  );
+});
+
+map.on("click", () => {
+  if (window.innerWidth < 880) detailSheet.classList.remove("open");
+});
+
+// Contact Modal
+const contactModal = document.getElementById("contactModal");
+document.getElementById("contactBtn").addEventListener("click", () => contactModal.classList.add("open"));
+document.getElementById("closeContactBtn").addEventListener("click", () => contactModal.classList.remove("open"));
+contactModal.addEventListener("click", (e) => {
+  if (e.target === contactModal) contactModal.classList.remove("open");
+});
+
+// Anti-copy & anti-scrape guard
+document.addEventListener("contextmenu", (e) => e.preventDefault());
+document.addEventListener("dragstart", (e) => e.preventDefault());
+document.addEventListener("copy", (e) => {
+  if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+  e.preventDefault();
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && ["c", "u", "s", "a"].includes(e.key.toLowerCase())) {
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+    e.preventDefault();
+  }
+});
+
+// Init
+refreshAll();
+if (window.innerWidth >= 880) {
+  selectPopup("chanel", false);
+}
+</script>
+</body>
+</html>
