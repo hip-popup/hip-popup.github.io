@@ -1877,7 +1877,7 @@ function renderSheet(id) {
   const visited = isVisited(p.id);
   const naverMapUrl = "https://map.naver.com/p/search/" + encodeURIComponent(p.title.replace(/[·×']/g, " ").trim());
   const naverSearchUrl = "https://search.naver.com/search.naver?query=" + encodeURIComponent(p.title);
-  const shareUrl = p.instaUrl || "https://www.instagram.com/hip_popup/";
+  const shareUrl = p.instaUrl || ("https://hip-popup.github.io/?popup=" + encodeURIComponent(p.id));
   const isOfficial = p.reserveUrl && (
     p.reserveUrl.includes("pf.kakao.com") ||
     p.reserveUrl.includes("news.sktelecom.com") ||
@@ -2129,7 +2129,10 @@ document.addEventListener("keydown", (e) => {
 
 // Init
 refreshAll();
-if (window.innerWidth >= 880) {
+const urlPopupId = new URLSearchParams(window.location.search).get("popup");
+if (urlPopupId && POPUPS.some(x => x.id === urlPopupId)) {
+  selectPopup(urlPopupId, true);
+} else if (window.innerWidth >= 880) {
   selectPopup("chanel", false);
 }
 </script>
