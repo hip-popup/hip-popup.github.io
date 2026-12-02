@@ -522,7 +522,7 @@
 
   .cover-img {
     width: 100%;
-    height: 158px;
+    height: 210px;
     object-fit: cover;
     border-radius: 12px;
     margin-bottom: 12px;
@@ -1878,15 +1878,6 @@ function renderSheet(id) {
   const naverMapUrl = "https://map.naver.com/p/search/" + encodeURIComponent(p.title.replace(/[·×']/g, " ").trim());
   const naverSearchUrl = "https://search.naver.com/search.naver?query=" + encodeURIComponent(p.title);
   const shareUrl = p.instaUrl || ("https://hip-popup.github.io/?popup=" + encodeURIComponent(p.id));
-  const isOfficial = p.reserveUrl && (
-    p.reserveUrl.includes("pf.kakao.com") ||
-    p.reserveUrl.includes("news.sktelecom.com") ||
-    p.reserveUrl.includes("map.naver.com")
-  );
-  const infoUrl = isOfficial
-    ? p.reserveUrl
-    : naverSearchUrl;
-  const infoLabel = isOfficial ? p.reserveLabel : "네이버 검색 결과보기";
 
   const mediaHtml = p.photo
     ? `<img class="cover-img" src="${p.photo}" alt="${p.title}">`
@@ -1910,7 +1901,7 @@ function renderSheet(id) {
         <div class="sheet-meta">${p.address}</div>
       </div>
       <div class="head-btns">
-        <button class="icon-btn ${visited ? "visited" : ""}" id="visitBtn" title="다녀옴 체크">${visited ? "✓" : "○"}</button>
+        <button class="icon-btn" id="shareBtn" title="공유하기">📤</button>
         <button class="icon-btn" id="closeSheetBtn" title="닫기">✕</button>
       </div>
     </div>
@@ -1931,8 +1922,7 @@ function renderSheet(id) {
 
     <div class="actions">
       <a class="btn primary" href="${naverMapUrl}" target="_blank" rel="noopener">🗺️ 네이버지도</a>
-      <button class="btn" id="shareBtn" type="button">📤 공유하기</button>
-      <a class="btn" href="${infoUrl}" target="_blank" rel="noopener" style="grid-column:1/-1;">🔍 ${infoLabel}</a>
+      <a class="btn" href="${naverSearchUrl}" target="_blank" rel="noopener">🔍 네이버 검색</a>
     </div>
   `;
   const shareBtn = document.getElementById("shareBtn");
@@ -1952,13 +1942,12 @@ function renderSheet(id) {
     }
     try {
       await navigator.clipboard.writeText(shareUrl);
-      shareBtn.textContent = "✓ 링크 복사됨";
-      setTimeout(() => { shareBtn.textContent = "📤 공유하기"; }, 1800);
+      shareBtn.textContent = "✓";
+      setTimeout(() => { shareBtn.textContent = "📤"; }, 1800);
     } catch (e) {
       window.open(shareUrl, "_blank", "noopener");
     }
   };
-  document.getElementById("visitBtn").onclick = () => toggleVisited(p.id);
   document.getElementById("closeSheetBtn").onclick = () => {
     detailSheet.classList.remove("open");
     selectedId = null;
