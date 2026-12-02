@@ -1875,6 +1875,7 @@ function renderSheet(id) {
   const st = getPopupStatus(p);
   const saved = isSaved(p.id);
   const visited = isVisited(p.id);
+  const naverMapUrl = "https://map.naver.com/p/search/" + encodeURIComponent(p.title.replace(/[·×']/g, " ").trim());
   const naverSearchUrl = "https://search.naver.com/search.naver?query=" + encodeURIComponent(p.title);
   const kakaoRouteUrl = "https://map.kakao.com/link/search/" + encodeURIComponent(p.address);
   const isOfficial = p.reserveUrl && (
@@ -1929,7 +1930,7 @@ function renderSheet(id) {
     </div>
 
     <div class="actions">
-      <a class="btn primary" href="${naverSearchUrl}" target="_blank" rel="noopener">🟢 네이버 검색</a>
+      <a class="btn primary" href="${naverMapUrl}" target="_blank" rel="noopener">🗺️ 네이버지도</a>
       <a class="btn" href="${kakaoRouteUrl}" target="_blank" rel="noopener">🟡 찾아가는 길</a>
       <a class="btn" href="${infoUrl}" target="_blank" rel="noopener" style="grid-column:1/-1;">🔍 ${infoLabel}</a>
     </div>
