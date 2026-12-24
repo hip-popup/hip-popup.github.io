@@ -1710,32 +1710,6 @@ const POPUPS = [
     reserveUrl: "https://www.kcfnb.com/news"
   },
   {
-    id: "longshot_seongsu",
-    area: "seongsu",
-    areaLabel: "성수",
-    emoji: "🧤",
-    shortName: "롱샷 K-Winter",
-    title: "무신사 × 롱샷 'K-Winter Break' 팝업",
-    category: "패션/K-POP",
-    start: "2026-12-12",
-    end: "2026-12-24",
-    fee: "무료",
-    isFree: true,
-    reserveNeeded: false,
-    reserveText: "예약 없음",
-    hours: "11:00 ~ 22:00",
-    address: "서울 성동구 성수이로 62 (무신사 메가스토어 성수 B1)",
-    photo: "images/longshot_seongsu.jpg",
-    lat: 37.5445, lng: 127.0557,
-    summary: {
-      photo: "붕어빵·핫팩 들고 선 롱샷 4인의 겨울 화보 그대로 꾸민 B1 공간",
-      goods: "13개 브랜드 FW26 착장, 5만/15만원 구매 시 쇼핑백·엽서 세트",
-      tip: "사은품은 B1 유인 계산대에서만 · 트리에 롱샷에게 손편지 남기는 이벤트도"
-    },
-    reserveLabel: "무신사 화보·이벤트 안내",
-    reserveUrl: "https://www.musinsa.com/content/1575011666897326667"
-  },
-  {
     id: "hybe_lightstick",
     area: "hannam",
     areaLabel: "한남·용산",
@@ -2259,12 +2233,144 @@ const POPUPS = [
     reserveLabel: "불가리 채널",
     reserveUrl: "https://pf.kakao.com/_Bswxfxb"
   },
+
+  // === 12월 6주차 신규 큐레이션 (12/25 ~ 12/31) ===
+  {
+    id: "telly",
+    area: "yeouido",
+    areaLabel: "여의도",
+    emoji: "🤗",
+    shortName: "텔레토비 빅 허그",
+    title: "빅 허그! 텔레토비와 보내는 포근한 겨울 팝업",
+    category: "캐릭터/굿즈",
+    start: "2026-12-24",
+    end: "2026-12-30",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음 (현장 입장)",
+    hours: "월~목 10:30~20:00 · 금~일 10:30~20:30",
+    address: "서울 영등포구 여의대로 108 (더현대 서울 지하 2층 아이코닉 E/S)",
+    photo: "images/telly.jpg",
+    lat: 37.52545, lng: 126.92805,
+    summary: {
+      photo: "눈 덮인 텔레토비 동산과 'BIG HUGS' 대형 조형 포토존",
+      goods: "'휴식중인 텔레토비' 신작 인형·인형 키링, 플러시 노트, 20cm 시팅 인형, 랜덤 키링·플러피 피규어",
+      tip: "포토이즘 포토부스·가챠·3만 원 이상 럭키드로우까지 · 사전예약은 키링 증정 이벤트용이고 입장은 현장"
+    },
+    reserveLabel: "디지털타임스 보도",
+    reserveUrl: "https://www.dt.co.kr/article/12101677"
+  },
+  {
+    id: "skzoo",
+    area: "hannam",
+    areaLabel: "한남·용산",
+    emoji: "⛄",
+    shortName: "SKZOO 윈터 빌리지",
+    title: "스트레이 키즈 × SKZOO 'RUN IT & STAY in Winter Village'",
+    category: "K-POP/캐릭터",
+    start: "2026-12-17",
+    end: "2027-01-03",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: true,
+    reserveText: "FANS 앱 사전예약",
+    hours: "11:00 ~ 20:00 (회차제 운영)",
+    address: "서울 용산구 이태원로49길 37",
+    photo: "images/skzoo.jpg",
+    lat: 37.5370, lng: 126.9993,
+    summary: {
+      photo: "SKZOO가 사는 겨울 마을 '윈터 빌리지'를 그대로 옮긴 포토존과 굿즈샵",
+      goods: "SKZOO 굿즈샵 · 입장 전원 '윈터 빌리지 주민 소개서' 8종 랜덤 증정",
+      tip: "FANS 앱 사전예약제 · 사전예약자 포토카드 8종 랜덤 · 12/26은 STAY 6기 회원 전용"
+    },
+    reserveLabel: "FANS 팝업 안내",
+    reserveUrl: "https://info.app.fans/skz_village/home/en"
+  },
+  {
+    id: "capcom",
+    area: "hannam",
+    areaLabel: "한남·용산",
+    emoji: "🎮",
+    shortName: "캡콤 스토어 서울",
+    title: "CAPCOM STORE SEOUL (캡콤 스토어 서울)",
+    category: "게임/굿즈",
+    start: "2026-12-28",
+    end: "2027-01-10",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없이 방문",
+    hours: "10:30 ~ 22:00 (아이파크몰 영업시간)",
+    address: "서울 용산구 한강대로23길 55 (아이파크몰 리빙파크 3층 도파민스테이션)",
+    photo: "images/capcom.jpg",
+    lat: 37.53005, lng: 126.96445,
+    summary: {
+      photo: "캡콤 대표 IP 캐릭터들이 모인 키비주얼 포토 스팟과 피규어 진열존",
+      goods: "몬스터헌터·바이오하자드·역전재판·스트리트파이터·프래그마타 공식 MD",
+      tip: "3만/5만/10만 원 구매 특전(키캡 키링·포토카드·리유저블백) · 예약 없이 입장"
+    },
+    reserveLabel: "게임동아 보도",
+    reserveUrl: "https://game.donga.com/125463/"
+  },
+  {
+    id: "sugar_rune",
+    area: "hongdae",
+    areaLabel: "홍대",
+    emoji: "🍬",
+    shortName: "슈가슈가룬 팝업",
+    title: "슈가슈가룬 POP-UP STORE (AK플라자 홍대)",
+    category: "애니/캐릭터",
+    start: "2026-12-29",
+    end: "2027-01-26",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: true,
+    reserveText: "12/29~1/3 네이버 사전예약",
+    hours: "월~금 11:00~22:00 · 토·일 10:30~22:00",
+    address: "서울 마포구 양화로 188 (AK플라자 홍대 4층 LIMITION)",
+    photo: "images/sugar_rune.jpg",
+    lat: 37.5580, lng: 126.92632,
+    summary: {
+      photo: "안노 모요코 원화 일러스트로 채운 슈가슈가룬 포토존과 굿즈 월",
+      goods: "경첩 로켓 펜던트 키링(41,000원)·에클 쿠션(40,000원)·아크릴 스탠드 등 원화 굿즈",
+      tip: "2만 원당 일러스트 엽서·5만 원당 코스터 랜덤 증정 · 12/29은 워크인 없이 사전예약만"
+    },
+    reserveLabel: "팝가 상세 보기",
+    reserveUrl: "https://popga.co.kr/popup/18278"
+  }
 ];
 
 // === 종료 아카이브 ===
 // 이미 끝난 팝업은 지도 핀에는 표시하지 않고, 필터 '종료'를 선택했을 때만 아래 목록에 나타납니다.
 // 주간 갱신 시 POPUPS에서 빠진 종료 팝업을 이 배열 맨 앞에 옮겨 두세요. (최근 종료순)
 const ENDED_POPUPS = [
+  {
+    id: "longshot_seongsu",
+    area: "seongsu",
+    areaLabel: "성수",
+    emoji: "🧤",
+    shortName: "롱샷 K-Winter",
+    title: "무신사 × 롱샷 'K-Winter Break' 팝업",
+    category: "패션/K-POP",
+    start: "2026-12-12",
+    end: "2026-12-24",
+    fee: "무료",
+    isFree: true,
+    reserveNeeded: false,
+    reserveText: "예약 없음",
+    hours: "11:00 ~ 22:00",
+    address: "서울 성동구 성수이로 62 (무신사 메가스토어 성수 B1)",
+    photo: "images/longshot_seongsu.jpg",
+    lat: 37.5445, lng: 127.0557,
+    summary: {
+      photo: "붕어빵·핫팩 들고 선 롱샷 4인의 겨울 화보 그대로 꾸민 B1 공간",
+      goods: "13개 브랜드 FW26 착장, 5만/15만원 구매 시 쇼핑백·엽서 세트",
+      tip: "사은품은 B1 유인 계산대에서만 · 트리에 롱샷에게 손편지 남기는 이벤트도"
+    },
+    reserveLabel: "무신사 화보·이벤트 안내",
+    reserveUrl: "https://www.musinsa.com/content/1575011666897326667"
+  },
   {
     id: "chatgpt_dots",
     area: "seongsu",
